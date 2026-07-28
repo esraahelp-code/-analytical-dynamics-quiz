@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الديناميكا التحليلية | حركة الجسيم على الأسطح الكروية والمخروطية</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+<style>
+  :root{
+    --bg:#0a1120;
+    --bg-2:#0e1830;
+    --card:#121f3b;
+    --card-2:#16274a;
+    --border: rgba(148,171,214,0.16);
+    --text:#eaf0fb;
+    --text-dim:#93a4c4;
+    --gold:#e8a33d;
+    --gold-dim:#c98a2c;
+    --teal:#33c2b8;
+    --rose:#ea5b73;
+    --orbit: rgba(232,163,61,0.35);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(232,163,61,0.10), transparent 60%),
+      radial-gradient(ellipse 900px 600px at 110% 10%, rgba(51,194,184,0.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Tajawal', sans-serif;
+    min-height:100vh;
+    padding: 28px 16px 60px;
+  }
+  .wrap{ max-width: 820px; margin: 0 auto; }
+
+  /* ---------- Header / Hero ---------- */
+  .hero{
+    display:flex; align-items:center; gap:22px;
+    background: linear-gradient(160deg, var(--card-2), var(--card));
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-orbit{ flex:0 0 auto; width:92px; height:92px; }
+  .hero-text h1{
+    margin:0 0 4px; font-size:1.35rem; font-weight:900; letter-spacing:-0.01em;
+  }
+  .hero-text p{ margin:0; color:var(--text-dim); font-size:0.92rem; line-height:1.7; }
+  .badge-row{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .badge{
+    font-size:0.74rem; color:var(--gold); background:rgba(232,163,61,0.10);
+    border:1px solid rgba(232,163,61,0.30); padding:3px 10px; border-radius:100px;
+  }
+
+  @keyframes orbit-spin{ to{ transform: rotate(360deg); } }
+  .orbit-ring{ transform-origin:50px 50px; animation: orbit-spin 6s linear infinite; }
+  .orbit-ring.slow{ animation-duration: 10s; }
+  .orbit-dot{ filter: drop-shadow(0 0 4px var(--gold)); }
+
+  /* ---------- Cards / Panels ---------- */
+  .panel{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+  }
+
+  /* ---------- Start screen ---------- */
+  #screen-start .panel{ text-align:center; }
+  #screen-start h2{ font-size:1.15rem; margin:0 0 6px; }
+  #screen-start p{ color:var(--text-dim); font-size:0.92rem; line-height:1.8; margin:0 0 20px; }
+  .name-field{
+    display:flex; align-items:center; gap:10px;
+    background:var(--bg-2); border:1px solid var(--border); border-radius:12px;
+    padding: 4px 4px 4px 14px; max-width:380px; margin:0 auto 18px;
+  }
+  .name-field input{
+    flex:1; background:transparent; border:none; outline:none; color:var(--text);
+    font-family:'Tajawal',sans-serif; font-size:0.95rem; padding:12px 6px; text-align:right;
+  }
+  .name-field input::placeholder{ color:var(--text-dim); }
+  .stats-mini{ display:flex; justify-content:center; gap:26px; margin-bottom:22px; flex-wrap:wrap; }
+  .stat-mini{ text-align:center; }
+  .stat-mini b{ display:block; font-size:1.3rem; color:var(--gold); font-weight:800; }
+  .stat-mini span{ font-size:0.74rem; color:var(--text-dim); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:none; cursor:pointer; font-family:'Tajawal',sans-serif;
+    font-weight:800; font-size:0.95rem; padding:14px 30px; border-radius:12px;
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-primary{ background: linear-gradient(135deg, var(--gold), var(--gold-dim)); color:#1a1206; box-shadow: 0 8px 20px -8px rgba(232,163,61,0.6); }
+  .btn-primary:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; }
+  .btn-ghost{ background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-ghost:hover{ border-color: var(--gold); color:var(--gold); }
+
+  /* ---------- Quiz header ---------- */
+  #screen-quiz{ display:none; }
+  .quiz-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:14px; flex-wrap:wrap; }
+  .progress-wrap{ flex:1; min-width:180px; }
+  .progress-track{ height:8px; background:var(--bg-2); border-radius:100px; overflow:hidden; border:1px solid var(--border); }
+  .progress-fill{ height:100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); width:0%; transition: width .4s ease; }
+  .progress-label{ font-size:0.76rem; color:var(--text-dim); margin-top:6px; }
+  .score-pill{
+    background:var(--card-2); border:1px solid var(--border); border-radius:100px;
+    padding:8px 16px; font-size:0.82rem; font-weight:700; color:var(--teal); white-space:nowrap;
+  }
+
+  .topic-tag{
+    display:inline-block; font-size:0.76rem; color:var(--gold);
+    background:rgba(232,163,61,0.10); border:1px solid rgba(232,163,61,0.28);
+    padding:4px 12px; border-radius:100px; margin-bottom:14px;
+  }
+
+  .explain-box{
+    background:var(--bg-2); border:1px solid var(--border); border-right:none;
+    border-radius:12px; padding:16px 18px; margin-bottom:18px; line-height:2.1; font-size:0.95rem;
+    box-shadow: inset 3px 0 0 var(--teal);
+  }
+  .explain-box .lbl{ display:block; font-size:0.72rem; color:var(--teal); font-weight:800; margin-bottom:6px; letter-spacing:.02em; }
+
+  .question-text{ font-size:1.05rem; font-weight:800; line-height:1.9; margin: 4px 0 18px; }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .option{
+    display:flex; align-items:center; gap:12px;
+    background:var(--bg-2); border:1.5px solid var(--border); border-radius:12px;
+    padding:14px 16px; cursor:pointer; text-align:right; font-family:'Tajawal',sans-serif;
+    font-size:0.95rem; color:var(--text); transition: all .15s ease;
+  }
+  .option:hover:not(.locked){ border-color: var(--gold); background:rgba(232,163,61,0.06); }
+  .option .opt-letter{
+    flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--card-2);
+    display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:800; color:var(--text-dim);
+  }
+  .option .opt-content{ flex:1; }
+  .option.correct{ border-color: var(--teal); background: rgba(51,194,184,0.10); }
+  .option.correct .opt-letter{ background:var(--teal); color:#062521; }
+  .option.wrong{ border-color: var(--rose); background: rgba(234,91,115,0.10); }
+  .option.wrong .opt-letter{ background:var(--rose); color:#2b060c; }
+  .option.locked{ cursor:default; }
+  .option.dim{ opacity:.55; }
+
+  .feedback{ margin-top:16px; padding:12px 16px; border-radius:10px; font-size:0.88rem; display:none; line-height:1.8; }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:rgba(51,194,184,0.10); border:1px solid rgba(51,194,184,0.35); color:#a9ece7; }
+  .feedback.bad{ background:rgba(234,91,115,0.10); border:1px solid rgba(234,91,115,0.35); color:#f5b9c4; }
+
+  .quiz-nav{ display:flex; justify-content:flex-end; margin-top:20px; }
+
+  /* ---------- End screen ---------- */
+  #screen-end{ display:none; }
+  #screen-end .panel{ text-align:center; }
+  .score-ring-wrap{ position:relative; width:170px; height:170px; margin:6px auto 18px; }
+  .score-ring-wrap svg{ transform: rotate(-90deg); }
+  .score-ring-num{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .score-ring-num b{ font-size:2rem; font-weight:900; color:var(--gold); }
+  .score-ring-num span{ font-size:0.76rem; color:var(--text-dim); }
+  #end-grade{ font-size:1.05rem; font-weight:800; margin:0 0 4px; }
+  #end-sub{ color:var(--text-dim); font-size:0.88rem; margin:0 0 22px; }
+  .end-actions{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+  .send-status{ margin-top:16px; font-size:0.85rem; color:var(--text-dim); min-height:1.4em; }
+
+  footer{ text-align:center; color:var(--text-dim); font-size:0.76rem; margin-top:26px; line-height:1.9; }
+
+  @media (max-width:520px){
+    .hero{ flex-direction:column; text-align:center; }
+    .panel{ padding:20px 18px; }
+  }
+
+  /* KaTeX inline fix inside RTL */
+  .katex{ direction:ltr; unicode-bidi:isolate; font-size:1.02em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <svg class="hero-orbit" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="4" fill="#e8a33d"/>
+      <g class="orbit-ring">
+        <ellipse cx="50" cy="50" rx="44" ry="18" fill="none" stroke="var(--orbit)" stroke-width="1.5"/>
+        <circle cx="94" cy="50" r="3.4" class="orbit-dot" fill="#e8a33d"/>
+      </g>
+      <g class="orbit-ring slow" style="transform-origin:50px 50px; transform:rotate(60deg);">
+        <ellipse cx="50" cy="50" rx="44" ry="18" fill="none" stroke="rgba(51,194,184,0.30)" stroke-width="1.5" transform="rotate(60 50 50)"/>
+        <circle cx="86" cy="16" r="3" fill="#33c2b8" style="filter:drop-shadow(0 0 4px #33c2b8)"/>
+      </g>
+    </svg>
+    <div class="hero-text">
+      <h1>الديناميكا التحليلية — الحركة الفراغية</h1>
+      <p>حركة الجسيم على السطوح الكروية والمخروطية، والمحاور الدوارة</p>
+      <div class="badge-row">
+        <span class="badge">اختبار تفاعلي شامل</span>
+        <span class="badge">شرح مختصر قبل كل سؤال</span>
+        <span class="badge">إرسال الدرجة تلقائياً</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ START SCREEN ============ -->
+  <div id="screen-start">
+    <div class="panel">
+      <h2>قبل أن نبدأ</h2>
+      <p>سيعرض التطبيق 30 فقرة، كل فقرة تحتوي على شرح مختصر لمفهوم أو قانون، يليه سؤال اختيار من متعدد.<br>
+      انتبه جيداً لكل سؤال وأجب باختيار واحد فقط.</p>
+
+      <div class="name-field">
+        <input id="student-name" type="text" placeholder="اكتب اسمك بالكامل هنا" maxlength="60">
+      </div>
+
+      <div class="stats-mini">
+        <div class="stat-mini"><b>30</b><span>فقرة</span></div>
+        <div class="stat-mini"><b>~15</b><span>دقيقة</span></div>
+        <div class="stat-mini"><b>4</b><span>محاور رئيسية</span></div>
+      </div>
+
+      <button class="btn btn-primary" id="start-btn">ابدأ الاختبار</button>
+    </div>
+  </div>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <div id="screen-quiz">
+    <div class="quiz-top">
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-label" id="progress-label">السؤال 1 من 30</div>
+      </div>
+      <div class="score-pill">النقاط: <span id="live-score">0</span> / <span id="live-total">30</span></div>
+    </div>
+
+    <div class="panel">
+      <span class="topic-tag" id="topic-tag">—</span>
+      <div class="explain-box"><span class="lbl">الشرح</span><span id="explain-text"></span></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options-list"></div>
+      <div class="feedback" id="feedback-box"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-primary" id="next-btn" disabled>السؤال التالي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ END SCREEN ============ -->
+  <div id="screen-end">
+    <div class="panel">
+      <div class="score-ring-wrap">
+        <svg width="170" height="170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="rgba(148,171,214,0.15)" stroke-width="12"/>
+          <circle id="ring-progress" cx="85" cy="85" r="72" fill="none" stroke="#e8a33d" stroke-width="12" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="452"/>
+        </svg>
+        <div class="score-ring-num"><b id="final-score-num">0/30</b><span>النتيجة النهائية</span></div>
+      </div>
+      <div id="end-grade">—</div>
+      <div id="end-sub">—</div>
+      <div class="end-actions">
+        <button class="btn btn-primary" id="send-btn">إرسال النتيجة إلى المعلم</button>
+        <button class="btn btn-ghost" id="retry-btn">إعادة الاختبار</button>
+      </div>
+      <div class="send-status" id="send-status"></div>
+    </div>
+  </div>
+
+  <footer>
+    محاضرات الديناميكا التحليلية — الفرقة الثانية، شعبة الرياضيات، الترم الصيفي 2026<br>
+    ESRAA.SAID@science.aun.edu.eg
+  </footer>
+</div>
+
+<!-- Hidden form used to POST the result to Google Sheets without CORS issues -->
+<iframe name="sheet-target" id="sheet-target" style="display:none"></iframe>
+<form id="sheet-form" method="POST" target="sheet-target" style="display:none">
+  <input type="text" name="studentName" id="f-name">
+  <input type="text" name="score" id="f-score">
+  <input type="text" name="total" id="f-total">
+</form>
+
+<script>
+/* ======================================================================
+   1) رابط تطبيق Google Apps Script (Web App URL)
+   بعد نشر الكود الموجود في ملف apps_script.gs كتطبيق ويب، الصق الرابط هنا:
+   ====================================================================== */
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyUIR0HN4KcC368xAx1jtpKbAM23_1gqtkit9FMFQEsEYCkUSJPmawhMNP_WKobw7wA/exec";
+
+/* ======================================================================
+   2) بنك الأسئلة — 30 فقرة (شرح + سؤال اختيار من متعدد)
+   correct: index الاختيار الصحيح ضمن options كما هو مكتوب هنا (سيُعاد خلطه وقت العرض)
+   ====================================================================== */
+const QUESTIONS = [
+{topic:"مشتقة متجه دوار", explain:"إذا كان \\(\\hat e\\) متجه وحدة ثابت الطول يدور حول محور بسرعة زاوية \\(\\vec\\omega\\)، فإن معدل تغيره الزمني عمودي دائماً على \\(\\hat e\\) نفسه، ويُعطى بجداء اتجاهي بينه وبين متجه السرعة الزاوية.",
+ question:"ما هي الصيغة الصحيحة لمعدل تغير متجه وحدة ثابت الطول \\(\\hat e\\) يدور بسرعة زاوية \\(\\vec\\omega\\)؟",
+ options:["\\(\\dfrac{d\\hat e}{dt}=\\vec\\omega\\times\\hat e\\)","\\(\\dfrac{d\\hat e}{dt}=\\hat e\\times\\vec\\omega\\)","\\(\\dfrac{d\\hat e}{dt}=\\vec\\omega\\cdot\\hat e\\)","\\(\\dfrac{d\\hat e}{dt}=|\\vec\\omega|\\,\\hat e\\)"], correct:0},
+
+{topic:"تعامد المشتقة مع المتجه", explain:"بما أن طول \\(\\hat e\\) ثابت لا يتغير مع الزمن، فإن حاصل الضرب القياسي لـ \\(\\hat e\\) في مشتقته الزمنية يساوي صفراً دائماً، وهذا يثبت أن المشتقة عمودية على \\(\\hat e\\).",
+ question:"ما ناتج \\(\\hat e \\cdot \\dfrac{d\\hat e}{dt}\\) لمتجه وحدة ثابت الطول؟",
+ options:["صفر","1","\\(|\\vec\\omega|\\)","\\(\\hat e\\)"], correct:0},
+
+{topic:"متجه السرعة الزاوية", explain:"في الحركة المستوية حول محور ثابت (محور z)، يُكتب متجه السرعة الزاوية على الصورة \\(\\vec\\omega=\\dot\\theta\\,\\hat k\\) حيث θ الزاوية المقيسة من محور مرجعي، و \\(\\hat k\\) متجه الوحدة في اتجاه محور الدوران.",
+ question:"متجه السرعة الزاوية لجسيم يدور حول محور z بزاوية θ يُكتب:",
+ options:["\\(\\vec\\omega=\\dot\\theta\\,\\hat k\\)","\\(\\vec\\omega=\\theta\\,\\hat k\\)","\\(\\vec\\omega=\\ddot\\theta\\,\\hat k\\)","\\(\\vec\\omega=r\\dot\\theta\\,\\hat k\\)"], correct:0},
+
+{topic:"السرعة في الإحداثيات القطبية", explain:"لجسيم يتحرك في مستوٍ باستخدام الإحداثيات القطبية \\((r,\\theta)\\)، تتحلل السرعة إلى مركبة شعاعية \\(\\dot r\\) ومركبة عرضية (مماسية) \\(r\\dot\\theta\\).",
+ question:"متجه السرعة لجسيم في الإحداثيات القطبية يُكتب على الصورة:",
+ options:["\\(\\vec v=\\dot r\\,\\hat r + r\\dot\\theta\\,\\hat\\theta\\)","\\(\\vec v=r\\,\\hat r + \\dot\\theta\\,\\hat\\theta\\)","\\(\\vec v=\\dot r\\,\\hat r + \\dot\\theta\\,\\hat\\theta\\)","\\(\\vec v=r\\dot r\\,\\hat r + r^2\\dot\\theta\\,\\hat\\theta\\)"], correct:0},
+
+{topic:"العجلة الشعاعية القطبية", explain:"المركبة الشعاعية لمتجه العجلة في الإحداثيات القطبية تحتوي على التسارع الخطي \\(\\ddot r\\) مطروحاً منه حد يعبر عن التسارع المركزي \\(r\\dot\\theta^2\\).",
+ question:"المركبة الشعاعية للعجلة \\(a_r\\) في الإحداثيات القطبية تساوي:",
+ options:["\\(\\ddot r - r\\dot\\theta^2\\)","\\(\\ddot r + r\\dot\\theta^2\\)","\\(r\\ddot\\theta - \\dot r\\dot\\theta\\)","\\(\\dot r - r\\theta^2\\)"], correct:0},
+
+{topic:"العجلة العرضية القطبية", explain:"المركبة العرضية (المماسية) لمتجه العجلة تجمع بين التسارع الزاوي \\(r\\ddot\\theta\\) وحد إضافي \\(2\\dot r\\dot\\theta\\) ناتج عن تغير نصف القطر والزاوية معاً.",
+ question:"المركبة العرضية للعجلة \\(a_\\theta\\) في الإحداثيات القطبية تساوي:",
+ options:["\\(r\\ddot\\theta + 2\\dot r\\dot\\theta\\)","\\(r\\ddot\\theta - 2\\dot r\\dot\\theta\\)","\\(\\ddot r + 2r\\dot\\theta\\)","\\(r\\dot\\theta^2 + \\ddot r\\)"], correct:0},
+
+{topic:"العجلة المركزية", explain:"الحد \\(-r\\dot\\theta^2\\) في المركبة الشعاعية للعجلة يمثل العجلة المركزية (الموجهة نحو المركز) الناتجة عن دوران الجسيم، ويظهر حتى لو كان نصف القطر ثابتاً.",
+ question:"الحد \\(-r\\dot\\theta^2\\) في تعبير العجلة الشعاعية يُعرف باسم:",
+ options:["العجلة المركزية (الجاذبة نحو المركز)","عجلة كوريوليس","العجلة المماسية","عجلة الجاذبية الأرضية"], correct:0},
+
+{topic:"عجلة كوريوليس", explain:"الحد \\(2\\dot r\\dot\\theta\\) الذي يظهر في المركبة العرضية للعجلة يُعرف بالعجلة التكميلية أو عجلة كوريوليس، وينشأ من التغير المتزامن في نصف القطر والزاوية.",
+ question:"الحد \\(2\\dot r\\dot\\theta\\) في تعبير العجلة العرضية يُسمى:",
+ options:["العجلة التكميلية (كوريوليس)","العجلة المركزية","العجلة الزاوية الصرفة","العجلة الخطية الصرفة"], correct:0},
+
+{topic:"السرعة الظاهرية والحقيقية", explain:"عند دراسة حركة جسيم بالنسبة لمحاور دوارة، يُفرَّق بين السرعة الحقيقية (بالنسبة لمحاور ثابتة) والسرعة الظاهرية (بالنسبة للمحاور الدوارة نفسها)، والفرق بينهما ناتج عن دوران المحاور.",
+ question:"السرعة الظاهرية لجسيم تُقاس بالنسبة إلى:",
+ options:["المحاور الدوارة نفسها","محاور ثابتة في الفضاء","مركز الكتلة فقط دون تحديد المحاور","لا يوجد فرق بينها وبين السرعة الحقيقية"], correct:0},
+
+{topic:"علاقة السرعتين", explain:"تربط بين السرعة الحقيقية (بالنسبة لمحاور ثابتة) والسرعة الظاهرية (بالنسبة لمحاور دوارة بسرعة زاوية \\(\\vec\\omega\\)) العلاقة: السرعة الحقيقية = السرعة الظاهرية + \\(\\vec\\omega\\times\\vec r\\).",
+ question:"العلاقة الصحيحة بين السرعة الحقيقية \\(\\vec v\\) والسرعة الظاهرية \\(\\vec v_{app}\\) هي:",
+ options:["\\(\\vec v=\\vec v_{app}+\\vec\\omega\\times\\vec r\\)","\\(\\vec v=\\vec v_{app}-\\vec\\omega\\times\\vec r\\)","\\(\\vec v=\\vec v_{app}\\times\\vec\\omega\\)","\\(\\vec v=\\vec\\omega\\times\\vec v_{app}\\)"], correct:0},
+
+{topic:"تمرين 1 — السرعة", explain:"في مسائل الحركة الدائرية/القطبية، يُستخدم تحليل متجه الموضع إلى مركبتيه القطبيتين لإيجاد متجه السرعة بتطبيق \\(\\vec v=\\dot r\\hat r+r\\dot\\theta\\hat\\theta\\) مباشرة على معطيات المسألة.",
+ question:"عند تطبيق قانون السرعة القطبية على مسألة حركة دائرية، أول خطوة منطقية هي:",
+ options:["تحديد \\(r(t)\\) و \\(\\theta(t)\\) ثم اشتقاقهما بالنسبة للزمن","حساب العجلة مباشرة دون المرور بالسرعة","افتراض أن r يتغير بمعدل ثابت دائماً","تجاهل المركبة العرضية للسرعة نهائياً"], correct:0},
+
+{topic:"تمرين 1 — العجلة", explain:"بعد إيجاد \\(\\dot r,\\ddot r,\\dot\\theta,\\ddot\\theta\\) من معطيات المسألة، يتم تعويضها في \\(a_r=\\ddot r-r\\dot\\theta^2\\) و \\(a_\\theta=r\\ddot\\theta+2\\dot r\\dot\\theta\\) لإيجاد متجه العجلة الكامل.",
+ question:"لإيجاد متجه العجلة الكامل لجسيم في حركة قطبية، يلزم معرفة:",
+ options:["\\(r,\\dot r,\\ddot r,\\theta,\\dot\\theta,\\ddot\\theta\\)","\\(r\\) فقط","\\(\\theta\\) فقط","\\(\\dot r\\) و \\(\\dot\\theta\\) فقط دون المشتقات الثانية"], correct:0},
+
+{topic:"تمرين 2 — صياغة المسألة", explain:"عند إعطاء مسار الحركة على الصورة \\(r=f(\\theta)\\)، فإن إيجاد السرعة يتطلب استخدام قاعدة السلسلة لكتابة \\(\\dot r\\) بدلالة \\(\\dot\\theta\\) قبل التعويض في قانون السرعة القطبية.",
+ question:"عند إعطاء معادلة المسار \\(r=f(\\theta)\\)، فإن الخطوة التالية لإيجاد السرعة هي:",
+ options:["استخدام قاعدة السلسلة لإيجاد \\(\\dot r\\) بدلالة \\(\\dot\\theta\\)","اعتبار r ثابتاً دائماً","تجاهل θ نهائياً","حساب r فقط دون اشتقاقه"], correct:0},
+
+{topic:"تمرين 2 — نتيجة الحل", explain:"الحل النهائي لمسائل الحركة القطبية يُعبَّر عنه بمتجهي السرعة والعجلة بدلالة \\(\\hat r\\) و \\(\\hat\\theta\\)، وغالباً يُطلب حساب مقدار كل منهما عند لحظة معينة.",
+ question:"مقدار متجه السرعة في الإحداثيات القطبية يُحسب من العلاقة:",
+ options:["\\(|\\vec v|=\\sqrt{\\dot r^2+(r\\dot\\theta)^2}\\)","\\(|\\vec v|=\\dot r+r\\dot\\theta\\)","\\(|\\vec v|=r\\dot\\theta\\) فقط","\\(|\\vec v|=\\dot r\\) فقط"], correct:0},
+
+{topic:"الإحداثيات الكروية", explain:"في الإحداثيات الكروية يُحدَّد موضع الجسيم بثلاث كميات: r (البعد الشعاعي من نقطة الأصل)، θ (زاوية الميل من محور z)، φ (الزاوية السمتية حول محور z).",
+ question:"الإحداثيات الكروية لموضع جسيم في الفضاء هي:",
+ options:["\\(r,\\theta,\\varphi\\)","\\(x,y,z\\) فقط","\\(\\rho,\\varphi,z\\)","\\(r,\\theta\\) فقط دون φ"], correct:0},
+
+{topic:"السرعة الشعاعية الكروية", explain:"المركبة الشعاعية للسرعة في الإحداثيات الكروية هي ببساطة معدل تغير البعد الشعاعي r مع الزمن.",
+ question:"المركبة الشعاعية للسرعة \\(v_r\\) في الإحداثيات الكروية تساوي:",
+ options:["\\(\\dot r\\)","\\(r\\dot\\theta\\)","\\(r\\sin\\theta\\,\\dot\\varphi\\)","\\(r\\dot\\varphi\\)"], correct:0},
+
+{topic:"السرعة في اتجاه θ", explain:"المركبة الثانية للسرعة (في اتجاه \\(\\hat\\theta\\)) في الإحداثيات الكروية تساوي حاصل ضرب نصف القطر في معدل تغير زاوية الميل.",
+ question:"المركبة \\(v_\\theta\\) للسرعة في الإحداثيات الكروية تساوي:",
+ options:["\\(r\\dot\\theta\\)","\\(\\dot r\\)","\\(r\\sin\\theta\\,\\dot\\varphi\\)","\\(r\\dot\\theta^2\\)"], correct:0},
+
+{topic:"السرعة السمتية الكروية", explain:"المركبة الثالثة للسرعة (في اتجاه \\(\\hat\\varphi\\)) تتضمن عامل \\(\\sin\\theta\\) لأن نصف قطر دائرة الدوران حول محور z يتناقص كلما اقتربت الزاوية θ من الصفر.",
+ question:"المركبة السمتية للسرعة \\(v_\\varphi\\) في الإحداثيات الكروية تساوي:",
+ options:["\\(r\\sin\\theta\\,\\dot\\varphi\\)","\\(r\\dot\\varphi\\)","\\(r\\cos\\theta\\,\\dot\\varphi\\)","\\(\\dot r\\sin\\theta\\)"], correct:0},
+
+{topic:"العجلة الشعاعية الكروية", explain:"المركبة الشعاعية للعجلة في الإحداثيات الكروية تحتوي على \\(\\ddot r\\) مطروحاً منه حدين مركزيين، أحدهما بدلالة \\(\\dot\\theta\\) والآخر بدلالة \\(\\dot\\varphi\\) مضروباً في \\(\\sin^2\\theta\\).",
+ question:"المركبة الشعاعية للعجلة \\(a_r\\) في الإحداثيات الكروية تساوي:",
+ options:["\\(\\ddot r - r\\dot\\theta^2 - r\\sin^2\\theta\\,\\dot\\varphi^2\\)","\\(\\ddot r + r\\dot\\theta^2\\)","\\(\\ddot r - r\\dot\\varphi^2\\)","\\(r\\ddot\\theta - r\\dot\\varphi^2\\)"], correct:0},
+
+{topic:"العجلة θ الكروية", explain:"المركبة \\(a_\\theta\\) تجمع بين تسارع زاوية الميل \\(r\\ddot\\theta\\) وحد كوريوليس \\(2\\dot r\\dot\\theta\\)، مطروحاً منها حد مركزي إضافي يعتمد على \\(\\sin\\theta\\cos\\theta\\,\\dot\\varphi^2\\).",
+ question:"المركبة \\(a_\\theta\\) للعجلة في الإحداثيات الكروية تساوي:",
+ options:["\\(r\\ddot\\theta + 2\\dot r\\dot\\theta - r\\sin\\theta\\cos\\theta\\,\\dot\\varphi^2\\)","\\(r\\ddot\\theta - 2\\dot r\\dot\\theta\\)","\\(\\ddot r + r\\dot\\theta\\)","\\(r\\sin\\theta\\,\\ddot\\varphi\\)"], correct:0},
+
+{topic:"العجلة السمتية الكروية", explain:"المركبة \\(a_\\varphi\\) هي الأكثر تعقيداً وتضم ثلاثة حدود: تسارعاً زاوياً سمتياً، وحد كوريوليس الأول بدلالة \\(\\dot r\\dot\\varphi\\)، وحد كوريوليس الثاني بدلالة \\(\\dot\\theta\\dot\\varphi\\).",
+ question:"المركبة السمتية للعجلة \\(a_\\varphi\\) في الإحداثيات الكروية تساوي:",
+ options:["\\(r\\sin\\theta\\,\\ddot\\varphi + 2\\dot r\\sin\\theta\\,\\dot\\varphi + 2r\\cos\\theta\\,\\dot\\theta\\dot\\varphi\\)","\\(r\\ddot\\varphi - r\\dot\\theta^2\\)","\\(\\ddot r\\sin\\theta\\)","\\(r\\cos\\theta\\,\\ddot\\varphi\\)"], correct:0},
+
+{topic:"تمرين 3 — سطح الكرة", explain:"عندما يتحرك جسيم مقيداً على سطح كرة نصف قطرها ثابت R، فإن الشرط الهندسي الأساسي هو أن \\(r=R=\\) ثابت طوال الحركة، وبالتالي \\(\\dot r=\\ddot r=0\\).",
+ question:"الشرط الرياضي الذي يميز حركة جسيم على سطح كرة ثابتة نصف القطر R هو:",
+ options:["\\(r=R,\\ \\dot r=0,\\ \\ddot r=0\\)","\\(\\theta=\\) ثابت دائماً","\\(\\varphi=0\\) طوال الحركة","r يتغير خطياً مع الزمن"], correct:0},
+
+{topic:"تمرين 3 — تبسيط المعادلات", explain:"بتطبيق الشرط \\(\\dot r=\\ddot r=0\\) على معادلات السرعة والعجلة الكروية، تختفي كل الحدود التي تحوي \\(\\dot r\\)، فتبسط معادلات الحركة على السطح الكروي إلى مركبتين فقط في θ و φ.",
+ question:"عند تطبيق شرط \\(\\dot r=0\\) على سطح الكرة، فإن مركبة السرعة الشعاعية \\(v_r\\) تصبح:",
+ options:["صفراً","\\(R\\dot\\theta\\)","\\(R\\sin\\theta\\,\\dot\\varphi\\)","\\(R\\dot\\varphi\\)"], correct:0},
+
+{topic:"تمرين 3 — معادلات الحركة", explain:"معادلتا الحركة الناتجتان لجسيم على سطح كرة ثابتة R هما معادلتان تفاضليتان في المتغيرين \\(\\theta(t)\\) و \\(\\varphi(t)\\) فقط، بعد حذف كل حد يحوي \\(\\dot r\\) أو \\(\\ddot r\\).",
+ question:"بعد استبعاد نصف القطر من المعادلات، تصبح معادلتا حركة الجسيم على سطح الكرة دالتين في:",
+ options:["\\(\\theta(t)\\) و \\(\\varphi(t)\\) فقط","\\(r(t)\\) فقط","\\(x(t)\\) و \\(y(t)\\)","\\(\\theta(t)\\) فقط دون φ"], correct:0},
+
+{topic:"الإحداثيات الأسطوانية", explain:"تُستخدم الإحداثيات الأسطوانية \\((\\rho,\\varphi,z)\\) لوصف موضع جسيم بواسطة بعده الأفقي عن المحور ρ، والزاوية السمتية φ، والارتفاع z على المحور نفسه.",
+ question:"الإحداثيات الأسطوانية لموضع جسيم في الفضاء هي:",
+ options:["\\(\\rho,\\varphi,z\\)","\\(r,\\theta,\\varphi\\)","\\(x,y,z\\) فقط","\\(\\rho,\\theta,z\\)"], correct:0},
+
+{topic:"سرعة الإحداثيات الأسطوانية", explain:"في الإحداثيات الأسطوانية، تتحلل السرعة إلى مركبة شعاعية أفقية \\(\\dot\\rho\\)، ومركبة عرضية \\(\\rho\\dot\\varphi\\)، ومركبة رأسية \\(\\dot z\\) على طول المحور.",
+ question:"متجه السرعة في الإحداثيات الأسطوانية يُكتب على الصورة:",
+ options:["\\(\\vec v=\\dot\\rho\\,\\hat\\rho+\\rho\\dot\\varphi\\,\\hat\\varphi+\\dot z\\,\\hat z\\)","\\(\\vec v=\\dot\\rho\\,\\hat\\rho+\\dot\\varphi\\,\\hat\\varphi+\\dot z\\,\\hat z\\)","\\(\\vec v=\\rho\\dot\\rho\\,\\hat\\rho+\\dot\\varphi\\,\\hat\\varphi\\)","\\(\\vec v=\\dot\\rho\\,\\hat\\rho+\\rho\\dot\\varphi\\,\\hat\\varphi\\) (بدون مركبة z)"], correct:0},
+
+{topic:"عجلة الإحداثيات الأسطوانية", explain:"مركبات العجلة في الإحداثيات الأسطوانية مشابهة لمركبات العجلة القطبية في المستوى الأفقي، مع إضافة مركبة رأسية بسيطة \\(\\ddot z\\) لا تتأثر بالدوران حول المحور.",
+ question:"متجه العجلة في الإحداثيات الأسطوانية يُكتب على الصورة:",
+ options:["\\(\\vec a=(\\ddot\\rho-\\rho\\dot\\varphi^2)\\hat\\rho+(\\rho\\ddot\\varphi+2\\dot\\rho\\dot\\varphi)\\hat\\varphi+\\ddot z\\,\\hat z\\)","\\(\\vec a=\\ddot\\rho\\,\\hat\\rho+\\ddot\\varphi\\,\\hat\\varphi+\\ddot z\\,\\hat z\\)","\\(\\vec a=(\\ddot\\rho+\\rho\\dot\\varphi^2)\\hat\\rho+\\ddot z\\,\\hat z\\)","\\(\\vec a=\\rho\\ddot\\varphi\\,\\hat\\varphi\\) فقط"], correct:0},
+
+{topic:"تمرين 4 — سطح المخروط", explain:"عندما يتحرك جسيم على سطح مخروط نصف زاوية رأسه α، يرتبط البعد الأفقي بالارتفاع بعلاقة هندسية ثابتة: \\(\\rho = z\\tan\\alpha\\)، تُستخدم لحذف أحد المتغيرين من معادلات الحركة.",
+ question:"العلاقة الهندسية التي تربط بين ρ و z لجسيم يتحرك على سطح مخروط نصف زاوية رأسه α هي:",
+ options:["\\(\\rho=z\\tan\\alpha\\)","\\(\\rho=z\\sin\\alpha\\)","العلاقة \\(z=\\rho\\tan\\alpha\\) وحدها كافية دون ربط بـρ","\\(\\rho^2+z^2=\\alpha\\)"], correct:0},
+
+{topic:"تمرين 4 — تبسيط المعادلات", explain:"باشتقاق العلاقة \\(\\rho=z\\tan\\alpha\\) بالنسبة للزمن نحصل على \\(\\dot\\rho=\\dot z\\tan\\alpha\\) و \\(\\ddot\\rho=\\ddot z\\tan\\alpha\\)، ثم تُعوَّض في معادلات السرعة والعجلة الأسطوانية لحذف المتغير ρ.",
+ question:"لحذف المتغير ρ من معادلات الحركة على سطح المخروط، نستخدم:",
+ options:["اشتقاق \\(\\rho=z\\tan\\alpha\\) زمنياً للحصول على \\(\\dot\\rho,\\ddot\\rho\\) بدلالة \\(\\dot z,\\ddot z\\)","اعتبار ρ ثابتاً دائماً","حذف z نهائياً من المعادلات","افتراض أن α يتغير مع الزمن"], correct:0},
+
+{topic:"تمرين 4 — المعادلات النهائية", explain:"بعد التعويض، تصبح معادلتا الحركة لجسيم على سطح مخروط دالتين في المتغيرين \\(z(t)\\) و \\(\\varphi(t)\\) فقط، بعد التخلص من ρ باستخدام العلاقة الهندسية للمخروط.",
+ question:"بعد استبعاد ρ من معادلات الحركة على سطح المخروط، تصبح معادلتا الحركة دالتين في:",
+ options:["\\(z(t)\\) و \\(\\varphi(t)\\) فقط","\\(\\rho(t)\\) فقط","\\(x(t)\\) و \\(y(t)\\)","\\(\\alpha(t)\\) و \\(z(t)\\)"], correct:0},
+
+/* ===== أسئلة الاختبار النهائي — صيفي 2025/2026 ===== */
+{topic:"تفاضل طاقة الحركة", explain:"طاقة الحركة الكلية تُكتب \\(T=\\tfrac12\\sum_v m_v\\dot r_v\\cdot\\dot r_v\\)، وبتفاضلها جزئياً بالنسبة للإحداثي المعمم \\(q_\\alpha\\) (مع تثبيت باقي الإحداثيات) نطبق قاعدة السلسلة على متجه السرعة فقط.",
+ question:"يُعطى تفاضل طاقة الحركة الكلية بالنسبة للإحداثيات المعممة من:",
+ options:["\\(\\dfrac{\\partial T}{\\partial q_\\alpha}=\\sum_v m_v\\,\\dot r_v\\cdot\\dfrac{\\partial \\dot r_v}{\\partial q_\\alpha}\\)","\\(\\dfrac{\\partial T}{\\partial q_\\alpha}=\\sum_v m_v\\,\\dot r_v\\cdot\\dfrac{\\partial r_v}{\\partial q_\\alpha}\\)","\\(\\dfrac{\\partial T}{\\partial q_\\alpha}=\\sum_v m_v\\, r_v\\cdot\\dfrac{\\partial \\dot r_v}{\\partial q_\\alpha}\\)","لا توجد إجابة صحيحة"], correct:0},
+
+{topic:"درجات الحرية — جسيمات حرة في مستوٍ", explain:"كل جسيم يتحرك بحرية في مستوٍ (بعدين) له درجتا حرية، فمجموعة من N2 جسيم حر الحركة في المستوى يكون لها عدد درجات حرية يساوي 2×(عدد الجسيمات).",
+ question:"مجموعة ديناميكية تتكون من N2 من الجسيمات تتحرك بحرية في المستوى، يكون عدد درجات الحرية لها:",
+ options:["N4","N6","N8"], correct:0},
+
+{topic:"درجات الحرية — جسيمات حرة داخل كرة", explain:"كل جسيم يتحرك بحرية في الفراغ (ثلاثة أبعاد) له ثلاث درجات حرية، فأربعة جسيمات حرة الحركة داخل كرة يكون عدد درجات حريتها = 4×3 = 12.",
+ question:"أربع جسيمات متحركة بحرية داخل كرة نصف قطرها a، يكون عدد درجات الحرية لهم مساوياً:",
+ options:["4","8","12","20"], correct:2},
+
+{topic:"نوع القيد — خرزة على سلك دائري", explain:"خرزة مقيدة بالحركة على سلك دائري ثابت الشكل: القيد يُعبَّر عنه بمعادلة (لا متباينة) ولا يحتوي على الزمن صراحة، فهو قيد هندسي كامل (تام) وثابت زمنياً.",
+ question:"خرزة تتحرك على سلك دائري، يكون نوع القيد:",
+ options:["قيد تام","قيد غير تام","قيد غير مستقر زمنياً","ب و ج معاً"], correct:0},
+
+{topic:"نوع القيد — حركة على سطح كرة ثابتة", explain:"جسيم يتحرك على سطح كرة مركزها ثابت (نقطة الأصل) ونصف قطرها a ثابت: القيد يُعبَّر عنه بمعادلة هندسية \\(x^2+y^2+z^2=a^2\\) لا تحتوي الزمن، فهو قيد هندسي ومستقر زمنياً في آنٍ واحد.",
+ question:"جسيم يتحرك على سطح كرة مركزها نقطة الأصل ونصف قطرها a، يكون نوع القيد:",
+ options:["هندسي فقط","غير مستقر زمنياً فقط","مستقر زمنياً فقط","أ و ج معاً"], correct:3},
+
+{topic:"تصنيف المجموعة الديناميكية — قضيب متغير الطول", explain:"عندما يتصل جسيمان بساق خفيفة طولها يتغير صراحة مع الزمن \\(a\\sin t\\)، فإن معادلة القيد تحتوي على الزمن بشكل صريح؛ وبما أن القيد يُعبَّر عنه بمعادلة (وليس متباينة)، فالمجموعة هولونومية، لكنها ريونومية (غير مستقرة زمنياً) بسبب اعتماد القيد على الزمن.",
+ question:"جسيمان يتحركان في الفراغ ومتصلان بساق خفيفة ذات طول \\(a\\sin t\\)، تُسمى المجموعة الديناميكية:",
+ options:["هولونومية سكليرونومية","هولونومية ريونومية","غير هولونومية سكليرونومية","غير هولونومية ريونومية"], correct:1},
+
+{topic:"تصنيف المجموعة الديناميكية — قيد على اتجاه السرعة", explain:"هنا القيد لا يُعبَّر عنه بعلاقة بين الإحداثيات فقط، بل بشرط على اتجاه سرعة منتصف القضيب (قيد تفاضلي غير قابل للتكامل)، وهذا يجعله غير هولونومي؛ وبما أن طول القضيب \\(a\\sin t\\) يعتمد على الزمن صراحة، فالمجموعة أيضاً ريونومية.",
+ question:"جسيمان يصل بينهما قضيب طوله \\(a\\sin t\\) في مستوٍ، بحيث تكون سرعة منتصف القضيب دائماً في اتجاه الخط الواصل بين الجسيمين؛ صف المجموعة الديناميكية:",
+ options:["هولونومية سكليرونومية","هولونومية ريونومية","غير هولونومية سكليرونومية","غير هولونومية ريونومية"], correct:3},
+
+{topic:"درجات الحرية — جسيمات حرة داخل مكعب", explain:"كل جسيم حر الحركة في الفراغ له 3 درجات حرية، فثلاثة جسيمات حرة داخل مكعب (القيد الوحيد هو حدود المكعب كمتباينة لا تُنقص درجات الحرية) يكون عدد درجات حريتها = 3×3 = 9.",
+ question:"ثلاثة جسيمات متحركة بحرية داخل مكعب طول حرفه L، يكون عدد درجات الحرية لهم مساوياً:",
+ options:["4","9","12","20"], correct:1},
+
+{topic:"القوى المعممة — كتلة على زنبرك رأسي", explain:"لجسيم كتلته m مربوط في زنبرك رأسي بإحداثيتين معممتين (x,y) كما هو موضح، القوة الشد T تؤثر بحيث لا تُسهم في الإحداثي x (لأن التغير الافتراضي في x لا يغيّر طول الزنبرك بشكل مباشر في هذا النموذج)، بينما القوة المعممة المرافقة لـ y تجمع بين الشد وقوة الجاذبية: \\(Q_x=0,\\;Q_y=-T+mg\\).",
+ question:"جسيم كتلته m مربوط في زنبرك رأسي ثابت، بالرسم توضح القوى المعممة تكون:",
+ options:["\\(Q_x=-T+mg,\\;Q_y=0\\)","\\(Q_x=T,\\;Q_y=mg\\)","\\(Q_x=0,\\;Q_y=-T+mg\\)","لا توجد إجابة صحيحة"], correct:2},
+
+{topic:"نوع القيد — سطح كرة بمعادلة صريحة", explain:"جسيم يتحرك على سطح كرة معادلتها \\(x^2+y^2+z^2=a^2\\): هذه معادلة (وليست متباينة) ولا تحتوي على الزمن صراحة، لذا فالقيد هندسي ومستقر زمنياً معاً — تماماً كما في حالة الكرة ذات المركز الثابت.",
+ question:"جسيم يتحرك على سطح كرة معادلتها \\(x^2+y^2+z^2=a^2\\)، يكون نوع القيد:",
+ options:["هندسي فقط","غير مستقر زمنياً فقط","مستقر زمنياً فقط","أ و ج معاً"], correct:3},
+
+/* ===== أسئلة إضافية مولّدة بنفس الأسلوب لتوسيع بنك الأسئلة ===== */
+{topic:"درجات الحرية — جسيمات حرة في الفراغ", explain:"كل جسيم حر الحركة في الفراغ (ثلاثة أبعاد) له 3 درجات حرية بلا أي قيد، فمجموعة من N جسيم حرة تماماً في الفراغ يكون عدد درجات حريتها 3N.",
+ question:"مجموعة من N جسيم تتحرك بحرية تامة في الفراغ (بدون أي قيود)، يكون عدد درجات الحرية لها:",
+ options:["N","2N","3N","6N"], correct:2},
+
+{topic:"درجات الحرية — جسيم مقيد على مستوٍ داخل كرة", explain:"جسيم يتحرك بحرية داخل كرة له 3 درجات حرية، لكن إذا أُضيف قيد إضافي بحصر حركته في مستوٍ ثابت يمر بمركز الكرة، فإن قيداً هندسياً واحداً يُنقص درجة حرية واحدة، فيصبح العدد 2.",
+ question:"جسيم يتحرك بحرية داخل كرة نصف قطرها a، لكنه مقيد أيضاً بالبقاء في مستوٍ ثابت يمر بمركزها، عدد درجات حريته يساوي:",
+ options:["1","2","3","4"], correct:1},
+
+{topic:"نوع القيد — بندول بسيط", explain:"البندول البسيط: كرة صغيرة معلقة بخيط غير مرن طوله l ثابت لا يتغير مع الزمن، فمعادلة القيد \\(x^2+y^2=l^2\\) هندسية وثابتة زمنياً (سكليرونومية).",
+ question:"كرة صغيرة معلقة بخيط غير مرن طوله l ثابت (بندول بسيط)، يكون نوع القيد:",
+ options:["هندسي ومستقر زمنياً","هندسي وغير مستقر زمنياً","غير هندسي ومستقر زمنياً","غير هندسي وغير مستقر زمنياً"], correct:0},
+
+{topic:"نوع القيد — بندول بطول متغير", explain:"إذا كان طول خيط البندول يتغير صراحة مع الزمن (مثلاً \\(l(t)=l_0+b t\\))، فإن معادلة القيد تحتوي على الزمن بشكل صريح، فيصبح القيد هندسياً لكنه غير مستقر زمنياً (ريونومي).",
+ question:"بندول بسيط طول خيطه يتغير مع الزمن وفق العلاقة \\(l(t)=l_0+bt\\)، يكون نوع القيد:",
+ options:["هندسي ومستقر زمنياً","هندسي وغير مستقر زمنياً","غير هندسي ومستقر زمنياً","غير هندسي وغير مستقر زمنياً"], correct:1},
+
+{topic:"تصنيف المجموعة — قرص يتدحرج بلا انزلاق", explain:"قرص يتدحرج بلا انزلاق على مستوٍ: شرط عدم الانزلاق يربط بين سرعة المركز والسرعة الزاوية بعلاقة تفاضلية غير قابلة للتكامل المباشر إلى علاقة بين الإحداثيات فقط، لذا فالمجموعة غير هولونومية؛ وبما أن القيد لا يعتمد على الزمن صراحة فهي سكليرونومية.",
+ question:"قرص يتدحرج بلا انزلاق على مستوٍ أفقي ثابت، تُوصف المجموعة الديناميكية بأنها:",
+ options:["هولونومية سكليرونومية","هولونومية ريونومية","غير هولونومية سكليرونومية","غير هولونومية ريونومية"], correct:2},
+
+{topic:"درجات الحرية — جسيمين متصلين بقضيب صلب", explain:"جسيمان حران في الفراغ لهما 6 درجات حرية، لكن اتصالهما بقضيب صلب ثابت الطول يفرض قيداً هندسياً واحداً (معادلة ثابتة بين الإحداثيات) ينقص درجة حرية واحدة فقط، فيتبقى 5.",
+ question:"جسيمان يتحركان في الفراغ ومتصلان بقضيب صلب ثابت الطول، عدد درجات الحرية للمجموعة يساوي:",
+ options:["3","5","6","4"], correct:1},
+
+{topic:"القوى المعممة — بندول بسيط", explain:"لبندول بسيط كتلته m وطوله l باستخدام الزاوية θ كإحداثي معمم، القوة المعممة المرافقة لـ θ هي عزم قوة الجاذبية حول نقطة التعليق: \\(Q_\\theta=-mgl\\sin\\theta\\).",
+ question:"لبندول بسيط كتلته m وطوله l، باستخدام الزاوية θ كإحداثي معمم، القوة المعممة \\(Q_\\theta\\) تساوي:",
+ options:["\\(-mgl\\sin\\theta\\)","\\(mgl\\cos\\theta\\)","\\(-mg\\sin\\theta\\)","\\(mgl\\)"], correct:0},
+
+{topic:"مشتقة طاقة الحركة بالنسبة للسرعة المعممة", explain:"بما أن \\(T=\\tfrac12\\sum_v m_v\\dot r_v\\cdot\\dot r_v\\) وأن \\(\\dfrac{\\partial \\dot r_v}{\\partial \\dot q_\\alpha}=\\dfrac{\\partial r_v}{\\partial q_\\alpha}\\)، فإن مشتقة T بالنسبة للسرعة المعممة \\(\\dot q_\\alpha\\) تُعطى بجداء السرعة في هذه المشتقة الجزئية للموضع.",
+ question:"تُعطى \\(\\dfrac{\\partial T}{\\partial \\dot q_\\alpha}\\) بالصيغة:",
+ options:["\\(\\sum_v m_v\\,\\dot r_v\\cdot\\dfrac{\\partial r_v}{\\partial q_\\alpha}\\)","\\(\\sum_v m_v\\,r_v\\cdot\\dfrac{\\partial \\dot r_v}{\\partial q_\\alpha}\\)","\\(\\sum_v m_v\\,\\dot r_v\\cdot\\dfrac{\\partial \\dot r_v}{\\partial \\dot q_\\alpha}\\)","صفر دائماً"], correct:0},
+
+{topic:"درجات الحرية — جسيم مقيد على سطح كرة متحركة", explain:"جسيم على سطح كرة نصف قطرها a له درجتا حرية (زاويتان θ وφ) بغض النظر عن كون مركز الكرة ثابتاً أو متحركاً بمسار معلوم، لأن حركة المركز لا تُضيف درجة حرية جديدة للجسيم نفسه.",
+ question:"جسيم يتحرك على سطح كرة نصف قطرها a، مركزها يتحرك بمسار معلوم مسبقاً بدلالة الزمن، عدد درجات حرية الجسيم يساوي:",
+ options:["1","2","3","4"], correct:1},
+
+{topic:"نوع القيد — متباينة (قيد غير تام)", explain:"عندما يتحرك جسيم داخل كرة (وليس على سطحها فقط)، يُعبَّر عن القيد بمتباينة \\(x^2+y^2+z^2\\le a^2\\) وليس بمعادلة، وهذا النوع من القيود يُسمى قيداً غير تام (لا يُخفّض عدد درجات الحرية بالضرورة طوال الحركة).",
+ question:"جسيم يتحرك بحرية داخل كرة (وليس بالضرورة على سطحها) نصف قطرها a، يكون نوع القيد:",
+ options:["قيد تام","قيد غير تام","لا يوجد قيد إطلاقاً","قيد غير مستقر زمنياً فقط"], correct:1},
+
+{topic:"درجات الحرية — بندول مزدوج مستوٍ", explain:"البندول المزدوج المستوي يتكون من كتلتين متصلتين بقضيبين صلبين في مستوٍ رأسي واحد، ويُوصف بزاويتين فقط \\(\\theta_1,\\theta_2\\)، فعدد درجات حريته 2.",
+ question:"بندول مزدوج يتحرك في مستوٍ رأسي (قضيبان صلبان وكتلتان)، عدد درجات الحرية له يساوي:",
+ options:["1","2","3","4"], correct:1},
+
+{topic:"القوى المعممة — إحداثي لا يظهر في الجهد", explain:"إذا كانت دالة الجهد V لا تعتمد على الإحداثي المعمم \\(q_\\alpha\\) إطلاقاً، فإن \\(\\partial V/\\partial q_\\alpha=0\\)، وبالتالي القوة المعممة المرافقة لهذا الإحداثي (إذا كانت كل القوى محافظة) تساوي صفراً.",
+ question:"إذا لم تعتمد دالة الجهد V على الإحداثي المعمم φ إطلاقاً، فإن القوة المعممة \\(Q_\\varphi\\) (بافتراض قوى محافظة فقط) تساوي:",
+ options:["صفر","\\(mg\\)","\\(\\partial T/\\partial \\varphi\\)","لا يمكن تحديدها"], correct:0}
+];
+
+/* ======================================================================
+   3) منطق التطبيق
+   ====================================================================== */
+let session = { order:[], current:0, score:0, name:"" };
+const QUIZ_LENGTH = 30; // عدد الأسئلة التي تظهر في كل محاولة (يُختار عشوائياً من بنك أكبر لمنع الغش)
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function buildSession(){
+  const indices = shuffle([...Array(QUESTIONS.length).keys()]).slice(0, QUIZ_LENGTH);
+  session.order = indices.map(i => {
+    const q = QUESTIONS[i];
+    const opts = q.options.map((text,idx) => ({text, isCorrect: idx===q.correct}));
+    return { topic:q.topic, explain:q.explain, question:q.question, options: shuffle(opts) };
+  });
+  session.current = 0;
+  session.score = 0;
+}
+
+function renderMath(container){
+  if(window.renderMathInElement){
+    renderMathInElement(container, {
+      delimiters: [{left:"\\(", right:"\\)", display:false},{left:"\\[", right:"\\]", display:true}]
+    });
+  }
+}
+
+function showScreen(id){
+  ["screen-start","screen-quiz","screen-end"].forEach(s=>{
+    document.getElementById(s).style.display = (s===id) ? "block" : "none";
+  });
+}
+
+function startQuiz(){
+  const nameInput = document.getElementById("student-name");
+  const name = nameInput.value.trim();
+  if(!name){
+    nameInput.style.borderColor = "var(--rose)";
+    nameInput.focus();
+    return;
+  }
+  session.name = name;
+  buildSession();
+  document.getElementById("live-total").textContent = session.order.length;
+  showScreen("screen-quiz");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = session.order[session.current];
+  const total = session.order.length;
+
+  document.getElementById("progress-label").textContent = `السؤال ${session.current+1} من ${total}`;
+  document.getElementById("progress-fill").style.width = `${(session.current/total)*100}%`;
+  document.getElementById("live-score").textContent = session.score;
+  document.getElementById("topic-tag").textContent = q.topic;
+  document.getElementById("explain-text").innerHTML = q.explain;
+  document.getElementById("question-text").innerHTML = q.question;
+
+  const list = document.getElementById("options-list");
+  list.innerHTML = "";
+  const letters = ["أ","ب","ج","د"];
+  q.options.forEach((opt,idx)=>{
+    const div = document.createElement("div");
+    div.className = "option";
+    div.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span class="opt-content">${opt.text}</span>`;
+    div.addEventListener("click", ()=> selectOption(div, opt, q));
+    list.appendChild(div);
+  });
+
+  document.getElementById("feedback-box").className = "feedback";
+  document.getElementById("feedback-box").textContent = "";
+  document.getElementById("next-btn").disabled = true;
+  document.getElementById("next-btn").textContent = (session.current === total-1) ? "عرض النتيجة النهائية" : "السؤال التالي";
+
+  renderMath(document.getElementById("explain-text"));
+  renderMath(document.getElementById("question-text"));
+  renderMath(list);
+}
+
+function selectOption(el, opt, q){
+  const list = document.getElementById("options-list");
+  if(list.classList.contains("answered")) return;
+  list.classList.add("answered");
+
+  const children = Array.from(list.children);
+  children.forEach(c => c.classList.add("locked","dim"));
+
+  const fb = document.getElementById("feedback-box");
+  if(opt.isCorrect){
+    el.classList.add("correct");
+    el.classList.remove("dim");
+    session.score++;
+    fb.textContent = "إجابة صحيحة 👍";
+    fb.className = "feedback show ok";
+  } else {
+    el.classList.add("wrong");
+    el.classList.remove("dim");
+    const correctEl = children.find((c,i)=> q.options[i].isCorrect);
+    if(correctEl){ correctEl.classList.add("correct"); correctEl.classList.remove("dim"); }
+    fb.textContent = "إجابة غير صحيحة";
+    fb.className = "feedback show bad";
+  }
+  document.getElementById("live-score").textContent = session.score;
+  document.getElementById("next-btn").disabled = false;
+}
+
+function nextQuestion(){
+  document.getElementById("options-list").classList.remove("answered");
+  session.current++;
+  if(session.current >= session.order.length){
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function finishQuiz(){
+  const total = session.order.length;
+  document.getElementById("progress-fill").style.width = "100%";
+  showScreen("screen-end");
+
+  const pct = session.score/total;
+  document.getElementById("final-score-num").textContent = `${session.score}/${total}`;
+
+  const circumference = 452;
+  const offset = circumference - (pct*circumference);
+  const ring = document.getElementById("ring-progress");
+  ring.style.stroke = pct>=0.75 ? "#33c2b8" : (pct>=0.5 ? "#e8a33d" : "#ea5b73");
+  setTimeout(()=>{ ring.style.transition = "stroke-dashoffset 1s ease"; ring.style.strokeDashoffset = offset; }, 100);
+
+  let grade, sub;
+  if(pct>=0.9){ grade="ممتاز!"; sub="إتقان ممتاز لمفاهيم الديناميكا الفراغية"; }
+  else if(pct>=0.75){ grade="جيد جداً"; sub="فهم قوي، راجع الفقرات التي أخطأت فيها"; }
+  else if(pct>=0.6){ grade="جيد"; sub="أساس جيد، يُنصح بمراجعة الأمثلة التطبيقية"; }
+  else { grade="يحتاج مراجعة"; sub="ننصح بإعادة قراءة المحاضرة قبل إعادة الاختبار"; }
+
+  document.getElementById("end-grade").textContent = `${session.name} — ${grade}`;
+  document.getElementById("end-sub").textContent = sub;
+
+  document.getElementById("send-status").textContent = "";
+  document.getElementById("send-btn").disabled = false;
+  document.getElementById("send-btn").textContent = "إرسال النتيجة إلى المعلم";
+}
+
+function sendResult(){
+  const total = session.order.length;
+  const status = document.getElementById("send-status");
+
+  if(!GAS_URL || GAS_URL.indexOf("PASTE_YOUR") !== -1){
+    status.textContent = "⚠️ لم يتم ربط التطبيق بجوجل شيت بعد — راجع ملف التعليمات (README).";
+    return;
+  }
+
+  document.getElementById("f-name").value = session.name;
+  document.getElementById("f-score").value = session.score;
+  document.getElementById("f-total").value = total;
+  document.getElementById("sheet-form").action = GAS_URL;
+  document.getElementById("sheet-form").submit();
+
+  status.textContent = "✅ تم إرسال النتيجة. سيظهر السجل في ملف الإكسل خلال لحظات.";
+  document.getElementById("send-btn").disabled = true;
+  document.getElementById("send-btn").textContent = "تم الإرسال";
+}
+
+function retryQuiz(){
+  showScreen("screen-start");
+}
+
+document.getElementById("start-btn").addEventListener("click", startQuiz);
+document.getElementById("student-name").addEventListener("keydown", e=>{ if(e.key==="Enter") startQuiz(); });
+document.getElementById("next-btn").addEventListener("click", nextQuestion);
+document.getElementById("send-btn").addEventListener("click", sendResult);
+document.getElementById("retry-btn").addEventListener("click", retryQuiz);
+
+showScreen("screen-start");
+</script>
+</body>
+</html>
